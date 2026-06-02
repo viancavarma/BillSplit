@@ -75,6 +75,23 @@ export default function App() {
     });
   }
 
+  function handleScanResult({ items = [], tax = 0, tip = 0 }) {
+    setState(s => ({
+      ...s,
+      items: [
+        ...s.items,
+        ...items.map(item => ({
+          id: crypto.randomUUID(),
+          name: item.name,
+          price: Number(item.price) || 0,
+          count: Math.max(1, Math.round(Number(item.count)) || 1),
+        })),
+      ],
+      taxString: tax > 0 ? String(tax) : s.taxString,
+      tip: tip > 0 ? Number(tip) : s.tip,
+    }));
+  }
+
   function goToStep(step) { setState(s => ({ ...s, step })); }
   function startOver() { setState(initialState); }
 
@@ -111,6 +128,7 @@ export default function App() {
                   onSetTip={v => setState(s => ({ ...s, tip: v }))}
                   onSetTipMode={v => setState(s => ({ ...s, tipMode: v }))}
                   onSetCurrency={v => setState(s => ({ ...s, currency: v }))}
+                  onScanResult={handleScanResult}
                   onNext={() => goToStep(2)}
                 />
               )}
