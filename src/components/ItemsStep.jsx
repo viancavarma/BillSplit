@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { formatCurrency, parseTaxString } from '../utils/calculations';
 import { CURRENCIES } from '../utils/constants';
+import ReceiptScanner from './ReceiptScanner';
 
 export default function ItemsStep({
   items, taxString, tip, tipMode, currency,
   onAddItem, onDeleteItem, onSetTaxString, onSetTip, onSetTipMode, onSetCurrency, onNext,
+  onScanResult,
   currencySymbol,
 }) {
   const [itemName, setItemName] = useState('');
   const [itemPrice, setItemPrice] = useState('');
   const [itemCount, setItemCount] = useState(1);
   const [error, setError] = useState('');
+  const [showScanner, setShowScanner] = useState(false);
 
   const tax = parseTaxString(taxString);
   const subtotal = items.reduce((sum, item) => sum + item.price * (item.count || 1), 0);
@@ -44,10 +47,21 @@ export default function ItemsStep({
     <div className="space-y-4">
       {/* Add Bill Items card */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-        {/* Card header: title + currency selector */}
+        {/* Card header: title + scan button + currency selector */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-gray-800">Add Bill Items</h2>
-          <select
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowScanner(true)}
+              className="flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Scan Receipt
+            </button>
+            <select
             value={currency}
             onChange={e => onSetCurrency(e.target.value)}
             className="text-sm border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 cursor-pointer"
@@ -55,7 +69,8 @@ export default function ItemsStep({
             {CURRENCIES.map(c => (
               <option key={c.code} value={c.code}>{c.label}</option>
             ))}
-          </select>
+            </select>
+          </div>
         </div>
 
         {/* Input row: name | qty | price | add */}
@@ -209,6 +224,13 @@ export default function ItemsStep({
       >
         Next: Add People →
       </button>
+
+      {showScanner && (
+        <ReceiptScanner
+          onScan={onScanResult}
+          onClose={() => setShowScanner(false)}
+        />
+      )}
     </div>
   );
 }
