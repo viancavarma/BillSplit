@@ -8,6 +8,12 @@ The classic "just split it evenly" approach never felt right when half the table
 
 ---
 
+## Hosted here
+
+[https://bill-split-v1-1.vercel.app/](https://bill-split-v1-1.vercel.app/)
+
+---
+
 ## Features
 
 - **Receipt scanning** — photograph a receipt and Claude AI extracts every line item, tax, and tip automatically
